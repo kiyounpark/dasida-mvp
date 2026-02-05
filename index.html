@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>풀이 과정 분석 체험 - DASIDA</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        max-width: 600px;
+        width: 100%;
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .header h1 {
+        font-size: 28px;
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        color: #666;
+        font-size: 14px;
+      }
+
+      .problem {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        text-align: center;
+      }
+
+      .problem-title {
+        font-size: 16px;
+        color: #666;
+        margin-bottom: 15px;
+      }
+
+      .problem-content {
+        font-size: 24px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 20px;
+      }
+
+      .question {
+        margin-bottom: 20px;
+      }
+
+      .question-title {
+        font-weight: 600;
+        font-size: 18px;
+        margin-bottom: 15px;
+        color: #333;
+      }
+
+      .choices {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .choice {
+        padding: 15px 20px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: white;
+      }
+
+      .choice:hover {
+        border-color: #667eea;
+        background: #f8f9ff;
+      }
+
+      .choice.selected {
+        border-color: #667eea;
+        background: #667eea;
+        color: white;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 15px;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 20px;
+      }
+
+      .btn:hover {
+        background: #5568d3;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+      }
+
+      .btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .result {
+        margin-top: 30px;
+        padding: 20px;
+        border-radius: 12px;
+        display: none;
+      }
+
+      .result.show {
+        display: block;
+      }
+
+      .result.wrong {
+        background: #fee;
+        border: 2px solid #fcc;
+      }
+
+      .result.correct {
+        background: #efe;
+        border: 2px solid #cfc;
+      }
+
+      .result-title {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 15px;
+      }
+
+      .question-flow {
+        margin-top: 30px;
+      }
+
+      .flow-question {
+        display: none;
+        animation: fadeIn 0.3s;
+      }
+
+      .flow-question.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .flow-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #667eea;
+        white-space: pre-line;
+      }
+
+      .progress {
+        margin-bottom: 20px;
+        text-align: center;
+        color: #666;
+        font-size: 14px;
+      }
+
+      .final-result {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 12px;
+        text-align: center;
+      }
+
+      .final-result h2 {
+        font-size: 24px;
+        margin-bottom: 15px;
+      }
+
+      .final-result p {
+        line-height: 1.8;
+        margin-bottom: 10px;
+      }
+
+      .highlight {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+      }
+
+      .math-expr {
+        font-family: 'Courier New', monospace;
+        font-size: 20px;
+        font-weight: 600;
+      }
+
+      /* 모바일 최적화 */
+      @media (max-width: 480px) {
+        .container {
+          padding: 25px;
+        }
+
+        .header h1 {
+          font-size: 24px;
+        }
+
+        .problem-content {
+          font-size: 20px;
+        }
+
+        .choice {
+          padding: 12px 15px;
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🧮 풀이 과정 분석 체험</h1>
+        <p>수학 문제를 어떻게 푸는지 사고 과정을 체험해보세요</p>
+      </div>
+
+      <div class="problem">
+        <div class="problem-title">다음 함수의 최솟값을 구하시오</div>
+        <div class="problem-content math-expr">f(x) = x² − 4x + 5</div>
+      </div>
+
+      <div class="question" id="questionSection">
+        <div class="question-title">최솟값은?</div>
+        <div class="choices" id="initialChoices">
+          <div class="choice" data-answer="1">① -1</div>
+          <div class="choice" data-answer="2">② 0</div>
+          <div class="choice" data-answer="3">③ 1</div>
+          <div class="choice" data-answer="4">④ 5</div>
+        </div>
+        <button class="btn" id="submitBtn" disabled>답 제출하기</button>
+      </div>
+
+      <div class="result" id="result"></div>
+      <div class="question-flow" id="questionFlow"></div>
+    </div>
+
+    <script>
+      let selectedAnswer = null;
+      const correctAnswer = 3; // 정답: 1
+      let currentStep = 0;
+
+      // 풀이 과정 흐름 데이터
+      const flowData = {
+        q1: {
+          question: "이 문제는 어떤 유형이야?",
+          concept: "문제_유형_파악",
+          choices: [
+            { text: "이차함수 최솟값/최댓값", next: "q2" },
+            { text: "이차방정식 풀기", next: "hint1" },
+            { text: "인수분해", next: "hint1" },
+          ],
+        },
+        hint1: {
+          question:
+            "다시 봐!\n'최솟값을 구하시오'라고 했어.\n이차함수의 최솟값/최댓값 문제야!",
+          concept: "문제_유형_파악",
+          choices: [{ text: "아 맞다!", next: "q2" }],
+        },
+        q2: {
+          question: "이차함수 최솟값을 구하려면 어떤 형태로 바꿔야 해?",
+          concept: "풀이_방법_선택",
+          choices: [
+            { text: "완전제곱식 (x - a)² + b 형태", next: "q3" },
+            { text: "인수분해 (x - a)(x - b) 형태", next: "hint2" },
+            { text: "그냥 x에 숫자 대입", next: "hint2" },
+          ],
+        },
+        hint2: {
+          question:
+            "최솟값을 구하려면 완전제곱식 형태로 바꿔야 해!\n\n(x - a)² + b 형태가 되면\n→ (x - a)²은 0 이상이니까\n→ 최솟값은 b가 돼!",
+          concept: "풀이_방법_선택",
+          choices: [{ text: "완전제곱식으로 가자!", next: "q3" }],
+        },
+        q3: {
+          question: "x² − 4x 부분을 완전제곱식으로 만들려면\n어떤 수를 더하고 빼야 해?\n\n힌트: x의 계수 −4의 절반을 제곱!",
+          concept: "완전제곱식_핵심",
+          choices: [
+            { text: "4를 더하고 빼기 (−4÷2)² = 4", next: "q4" },
+            { text: "2를 더하고 빼기", next: "hint3" },
+            { text: "16을 더하고 빼기", next: "hint3" },
+          ],
+        },
+        hint3: {
+          question:
+            "완전제곱식 공식을 떠올려봐!\n\n(x - a)² = x² - 2ax + a²\n\nx² − 4x에서 −4 = −2a이므로\na = 2, a² = 4\n\n따라서 4를 더하고 빼야 해!",
+          concept: "완전제곱식_핵심",
+          choices: [{ text: "이해했어!", next: "q4" }],
+        },
+        q4: {
+          question: "x² − 4x + 5에 방금 찾은 걸 적용하면?\n\n= x² − 4x + 4 − 4 + 5\n= (x − 2)² + ?",
+          concept: "완전제곱식_변형",
+          choices: [
+            { text: "(x − 2)² + 1", next: "q5" },
+            { text: "(x − 2)² + 5", next: "hint4" },
+            { text: "(x − 2)² − 1", next: "hint4" },
+          ],
+        },
+        hint4: {
+          question:
+            "차근차근 계산해보자!\n\nx² − 4x + 5\n= x² − 4x + 4 − 4 + 5\n= (x − 2)² + 1\n\n−4 + 5 = 1이야!",
+          concept: "완전제곱식_변형",
+          choices: [{ text: "아 맞다!", next: "q5" }],
+        },
+        q5: {
+          question: "f(x) = (x − 2)² + 1의 최솟값은?\n\n힌트: (x − 2)²은 항상 0 이상!",
+          concept: "최솟값_판단",
+          choices: [
+            { text: "1 (x = 2일 때)", next: "final" },
+            { text: "0", next: "hint5" },
+            { text: "5", next: "hint5" },
+          ],
+        },
+        hint5: {
+          question:
+            "(x − 2)²은 제곱이니까 최솟값이 0이야.\n\n그래서 f(x) = (x − 2)² + 1의\n최솟값 = 0 + 1 = 1\n\n언제? x − 2 = 0, 즉 x = 2일 때!",
+          concept: "최솟값_판단",
+          choices: [{ text: "아 맞다! 1이구나", next: "final" }],
+        },
+        final: {
+          type: "final",
+        },
+      };
+
+      // 초기 선택지 이벤트
+      document.querySelectorAll("#initialChoices .choice").forEach((choice) => {
+        choice.addEventListener("click", function () {
+          document
+            .querySelectorAll("#initialChoices .choice")
+            .forEach((c) => c.classList.remove("selected"));
+          this.classList.add("selected");
+          selectedAnswer = parseInt(this.dataset.answer);
+          document.getElementById("submitBtn").disabled = false;
+        });
+      });
+
+      // 제출 버튼
+      document
+        .getElementById("submitBtn")
+        .addEventListener("click", function () {
+          if (selectedAnswer === correctAnswer) {
+            showResult(true);
+          } else {
+            showResult(false);
+          }
+        });
+
+      function showResult(isCorrect) {
+        const resultDiv = document.getElementById("result");
+
+        if (isCorrect) {
+          resultDiv.className = "result show correct";
+          resultDiv.innerHTML = `
+            <div class="result-title">✅ 정답!</div>
+            <p>1이 맞아요! (x − 2)² + 1에서 x = 2일 때 최솟값 1이에요.</p>
+            <button class="btn" onclick="startFlow()">풀이 과정 분석 해보기</button>
+          `;
+        } else {
+          resultDiv.className = "result show wrong";
+          resultDiv.innerHTML = `
+            <div class="result-title">❌ 틀렸어요!</div>
+            <p>정답은 ③번 1이에요.</p>
+            <p style="margin-top: 15px;">이제 <strong>어떻게 푸는지</strong> 함께 분석해볼까요?</p>
+            <button class="btn" onclick="startFlow()">풀이 과정 분석 시작하기</button>
+          `;
+        }
+      }
+
+      function startFlow() {
+        document.getElementById("questionSection").style.display = "none";
+        document.getElementById("result").style.display = "none";
+        showQuestion("q1");
+      }
+
+      function showQuestion(questionId) {
+        const flowDiv = document.getElementById("questionFlow");
+        const data = flowData[questionId];
+
+        if (data.type === "final") {
+          showFinalResult();
+          return;
+        }
+
+        currentStep++;
+
+        let choicesHtml = data.choices
+          .map(
+            (choice) =>
+              `<div class="choice" onclick="handleFlowChoice('${choice.next}')">${choice.text}</div>`
+          )
+          .join("");
+
+        flowDiv.innerHTML = `
+          <div class="progress">단계 ${currentStep}/5</div>
+          <div class="flow-question active">
+            <div class="flow-title">${data.question}</div>
+            <div class="choices">
+              ${choicesHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      function handleFlowChoice(nextQuestion) {
+        showQuestion(nextQuestion);
+      }
+
+      function showFinalResult() {
+        const flowDiv = document.getElementById("questionFlow");
+        flowDiv.innerHTML = `
+          <div class="final-result">
+            <h2>✅ 풀이 과정 분석 완료!</h2>
+
+            <div class="highlight">
+              <p><strong>풀이 순서:</strong></p>
+              <p>1️⃣ 문제 유형 파악: 이차함수 최솟값</p>
+              <p>2️⃣ 풀이 방법: 완전제곱식 형태로 변형</p>
+              <p>3️⃣ 핵심: (−4÷2)² = 4를 더하고 빼기</p>
+              <p>4️⃣ 식 변형: x² − 4x + 5 = (x − 2)² + 1</p>
+              <p>5️⃣ 최솟값: 1 (x = 2일 때)</p>
+            </div>
+
+            <p style="margin-top: 25px; font-size: 16px;">
+              이제 알겠지?<br>
+              완전제곱식의 <strong>핵심</strong>은<br>
+              "x 계수의 절반을 제곱"하는 거야!<br><br>
+
+              자주 틀리는 포인트:<br>
+              • 4를 더하고 빼는 걸 까먹음<br>
+              • −4 + 5 = 1 계산 실수<br>
+              • 최솟값과 x값 헷갈림<br><br>
+
+              <strong>풀이 과정 분석</strong>을 하면<br>
+              어디서 막히는지 명확히 알 수 있어!
+            </p>
+
+            <button class="btn" onclick="location.reload()" style="margin-top: 20px; background: white; color: #667eea;">
+              다시 체험하기
+            </button>
+          </div>
+        `;
+      }
+    </script>
+  </body>
+</html>
